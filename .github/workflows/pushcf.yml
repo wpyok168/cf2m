@@ -16,27 +16,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Debug env
+        run: |
+          pwd
+          ls -la
+
       - name: Get latest release download url
         id: get_release
         run: |
+          set -e
           API_URL="https://api.github.com/repos/wpyok168/cf2m/releases/latest"
           DL_URL=$(curl -s "$API_URL" | jq -r '.assets[] | select(.name == "pages.zip") | .browser_download_url')
           echo "url=$DL_URL" >> $GITHUB_OUTPUT
           echo "DL_URL: $DL_URL"
+          if [[ -z "$DL_URL" || "$DL_URL" == "null" ]]; then
+            echo "ERROR: 没有拿到 pages.zip 下载地址"
+            exit 1
+          fi
 
       - name: Download & extract pages.zip
         run: |
-          curl -L -o pages.zip "${{ steps.get_release.outputs.url }}"
+          set -e
+          sudo apt update && sudo apt install -y unzip
+          curl -L --fail --retry 3 -o pages.zip "${{ steps.get_release.outputs.url }}"
+          ls -la pages.zip
           mkdir -p dist
           unzip -o pages.zip -d dist
           echo "==== dist 目录 ===="
           ls -la dist
-          echo "==== 压缩包信息 ===="
-          file pages.zip
 
       - name: Deploy via Wrangler
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=c2m2 --branch=pushcdn
+          command: cd dist && wrangler pages deploy . --project-name=c2m2 --branch=pushcdn

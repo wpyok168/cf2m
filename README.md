@@ -1,3 +1,7 @@
+- 账号 ID + API 令牌 → 登录你的 Cloudflare 
+- `projectName / --project-name` → 指定账号下目标 Pages 项目 
+- `directory / dist` → 要上传上去的静态文件文件夹 
+
 来源(https://github.com/cmliu/edgetunnel)
 # 🚀 edgetunnel 2.1
 ![后台页面](./img.png)

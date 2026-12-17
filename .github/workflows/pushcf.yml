@@ -1,0 +1,44 @@
+name: Deploy CF2M to c2m2
+on:
+  push:
+    branches: [ pushcdn ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get latest release download url
+        id: get_release
+        run: |
+          set -e
+          API_URL="https://api.github.com/repos/wpyok168/cf2m/releases/latest"
+          DL_URL=$(curl -s "$API_URL" | jq -r '.assets[] | select(.name == "pages.zip") | .browser_download_url')
+          echo "url=$DL_URL" >> $GITHUB_OUTPUT
+
+      - name: Download & extract pages.zip
+        run: |
+          set -e
+          curl -L --fail --retry 3 -o pages.zip "${{ steps.get_release.outputs.url }}"
+          mkdir -p dist
+          unzip -o pages.zip -d dist
+          ls -la dist
+
+      - name: Install wrangler
+        run: npm install -g wrangler
+
+      - name: Run pages deploy directly
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cd dist
+          wrangler pages deploy . --project-name=c2m2 --branch=pushcdn

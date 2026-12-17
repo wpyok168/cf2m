@@ -1,7 +1,7 @@
 name: Deploy CF2M to c2m2
 on:
   push:
-    branches: [ main ]
+    branches: [ pushcdn ]
   pull_request:
   workflow_dispatch:
 

@@ -140,6 +140,7 @@ jobs:
             ✅ 已同步官方原版代码
             ✅ 不混淆、不压缩
             📦 直接用于 Cloudflare Pages
+            🔄 版本: ${REMOTE_VERSION:0:16}
           files: pages.zip
           make_latest: true
         env:

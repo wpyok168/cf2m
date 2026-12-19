@@ -117,7 +117,7 @@ jobs:
             echo "ℹ️ 无更改，跳过提交"
             exit 0
           fi
-          COMMIT_MSG="🔄 Auto Update Worker（原版不混淆）
+          COMMIT_MSG="🔄 Auto Update Worker（原版不混淆） • 版本: ${WORKER_VERSION}
           • 同步官方原版代码
           • 不混淆、不压缩
           • 版本: ${WORKER_VERSION}"
